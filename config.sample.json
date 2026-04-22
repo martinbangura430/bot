@@ -1,0 +1,40 @@
+{
+    "user": "your_bot_user_name",
+    "password": "your_bot_password",
+    "env": "live",
+    "game": "dare",
+    "superusers": [],
+    "members": [],
+    "invisible": false,
+    "room": {
+        "Name": "Your room name",
+        "Description": "This is my room!",
+        "Background": "PartyBasement",
+        "Private": true,
+        "Locked": false,
+        "Space": "X",
+        "Ban": [],
+        "Limit": 10,
+        "BlockCategory": [],
+        "Game": "",
+        "Language": "EN",
+        "Admin": []
+    },
+    "discord": {
+        "webhook_url": "https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YOUR_WEBHOOK_TOKEN",
+        "bot_token": "YOUR_DISCORD_BOT_TOKEN"
+    },
+    "voidprison": {
+        "kick_minutes": 3,
+        "warn_minutes": 2,
+        "join_delay_seconds": 4,
+        "allowlist": [],
+        "home_x": 0,
+        "home_y": 0,
+        "admin_port": 8080,
+        "admin_password": "changeme",
+        "vop_db_path": "/path/to/vop/vop.db",
+        "vop_api_url": "https://your-vop-host.example.com",
+        "vop_api_key": "your-api-key-here"
+    }
+}

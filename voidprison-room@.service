@@ -1,0 +1,17 @@
+[Unit]
+Description=Void Prison Room Instance — %i
+After=network.target
+Wants=network-online.target
+# Each room instance is fully independent.  The main bot (voidprison-bot)
+# does NOT need to be running for room instances to work.
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/voidprison-bot
+ExecStart=/usr/bin/env pnpm start:room /root/voidprison-bot/config.%i.json
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

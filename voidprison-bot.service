@@ -1,0 +1,19 @@
+[Unit]
+Description=Void Prison Bot
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/voidprison-bot
+ExecStart=/usr/bin/env pnpm start
+Restart=on-failure
+RestartSec=5
+# exit code 1 = restart (admin panel "Restart" button)
+# exit code 0 = stop cleanly (admin panel "Stop" button)
+SuccessExitStatus=0
+RestartForceExitStatus=1
+
+[Install]
+WantedBy=multi-user.target

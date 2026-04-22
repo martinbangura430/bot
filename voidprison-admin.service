@@ -1,0 +1,17 @@
+[Unit]
+Description=Void Prison Admin Server (always-on)
+After=network.target
+# Admin server can start even if the bot is stopped
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/voidprison-bot
+ExecStart=/usr/bin/env pnpm admin
+# Always restart — this must stay online even when the bot is stopped
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

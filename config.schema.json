@@ -1,0 +1,486 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Void Prison Bot Configuration",
+  "description": "Configuration file schema for the Void Prison Bot (bc-bot).",
+  "type": "object",
+  "required": ["user", "password", "env", "game", "superusers", "room"],
+  "additionalProperties": false,
+  "properties": {
+    "user": {
+      "type": "string",
+      "description": "BondageClub username for the bot account."
+    },
+    "password": {
+      "type": "string",
+      "description": "BondageClub password for the bot account."
+    },
+    "env": {
+      "type": "string",
+      "enum": ["live", "test"],
+      "description": "Server environment. 'live' connects to the production server; 'test' uses the test server."
+    },
+    "url": {
+      "type": "string",
+      "description": "Custom server URL. Overrides the default URL for the chosen environment."
+    },
+    "game": {
+      "type": "string",
+      "description": "Game mode to run. Use 'voidprison' for the latex-enforcement prison room."
+    },
+    "superusers": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "description": "Member numbers of bot superusers (full admin access even without room admin status)."
+    },
+    "room": {
+      "type": "object",
+      "description": "BondageClub room definition (name, description, background, admin list, etc.).",
+      "properties": {
+        "Name": { "type": "string" },
+        "Description": { "type": "string" },
+        "Background": { "type": "string" },
+        "Limit": { "type": "integer" },
+        "Admin": { "type": "array", "items": { "type": "integer" } },
+        "Private": { "type": "boolean" },
+        "Locked": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "mongo_uri": {
+      "type": "string",
+      "description": "MongoDB connection URI (optional, used by some game modes)."
+    },
+    "mongo_db": {
+      "type": "string",
+      "description": "MongoDB database name (optional)."
+    },
+    "members": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "description": "Member numbers for the secondary bot account."
+    },
+    "user2": {
+      "type": "string",
+      "description": "Username for the secondary bot account (required for maidspartynight mode)."
+    },
+    "password2": {
+      "type": "string",
+      "description": "Password for the secondary bot account."
+    },
+    "invisible": {
+      "type": "boolean",
+      "description": "When true, the bot hides itself from players in the room. Default: false."
+    },
+    "discord": {
+      "type": "object",
+      "description": "Discord integration settings.",
+      "required": ["webhook_url"],
+      "additionalProperties": false,
+      "properties": {
+        "webhook_url": {
+          "type": "string",
+          "description": "Discord webhook URL to post notifications to."
+        },
+        "bot_token": {
+          "type": "string",
+          "description": "Discord bot token. Required for DM alerts, slash commands, and reply forwarding."
+        },
+        "shift_reports": {
+          "type": "boolean",
+          "description": "When true, post a shift summary embed to Discord when a warden logs out of the admin panel. Default: false."
+        },
+        "dm_alerts": {
+          "type": "array",
+          "description": "List of Discord DM alert targets. Requires bot_token.",
+          "items": {
+            "type": "object",
+            "required": ["discord_user_id", "events"],
+            "properties": {
+              "discord_user_id": { "type": "string", "description": "Discord user ID to DM." },
+              "events": { "type": "array", "items": { "type": "string" }, "description": "Event action types that trigger a DM (e.g. 'auto_ban', 'escaped_alert')." }
+            }
+          }
+        },
+        "slash_commands_guild_id": {
+          "type": "string",
+          "description": "Discord Guild (server) ID. When set together with bot_token, registers /vop slash commands."
+        },
+        "dm_digest_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Batch DM alerts over this many minutes into a single embed. 0 = send immediately. Default: 0."
+        },
+        "thread_per_incident": {
+          "type": "boolean",
+          "description": "When true, post multi-step enforcement events for the same player into a single Discord thread. Requires bot_token. Default: false."
+        }
+      }
+    },
+    "voidprison": {
+      "type": "object",
+      "description": "Void Prison enforcement and room management configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "kick_minutes": {
+          "type": "number",
+          "minimum": 0.5,
+          "description": "Minutes before a non-latex player is kicked. Default: 3."
+        },
+        "warn_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutes before the final warning whisper. Must be less than kick_minutes. Default: 2."
+        },
+        "join_delay_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds to wait after a player joins before sending the first warning whisper. Default: 4."
+        },
+        "allowlist": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Member numbers permanently exempt from latex enforcement."
+        },
+        "home_x": {
+          "type": "integer",
+          "description": "Bot home X coordinate on the map. Default: 1."
+        },
+        "home_y": {
+          "type": "integer",
+          "description": "Bot home Y coordinate on the map. Default: 38."
+        },
+        "admin_port": {
+          "type": "integer",
+          "description": "Port for the admin web panel. If omitted, the admin panel is disabled."
+        },
+        "admin_password": {
+          "type": "string",
+          "description": "Password for HTTP Basic Auth on the admin panel."
+        },
+        "health_port": {
+          "type": "integer",
+          "description": "Port for the bot-process health-check HTTP server (GET /healthz). Returns { ok, queueDepth, uptimeSeconds, roomName }."
+        },
+        "vop_db_path": {
+          "type": "string",
+          "description": "Path to the VOP SQLite database. Active wardens with a bc_number are added to the room Admin list on startup."
+        },
+        "ban_list": {
+          "type": "array",
+          "description": "Members permanently banned from the room.",
+          "items": {
+            "type": "object",
+            "required": ["memberNumber"],
+            "properties": {
+              "memberNumber": { "type": "integer" },
+              "reason": { "type": "string" },
+              "expires_at": { "type": "integer", "description": "Unix timestamp (ms) when this ban expires." },
+              "duration_minutes": { "type": "integer" }
+            }
+          }
+        },
+        "guard_outfit": {
+          "type": "string",
+          "description": "LZ-base64 outfit bundle applied when a guard types !uniform."
+        },
+        "inmate_outfit": {
+          "type": "string",
+          "description": "LZ-base64 outfit bundle applied when a non-admin types !inmate."
+        },
+        "restrain_outfit": {
+          "type": "string",
+          "description": "LZ-base64 outfit bundle applied when a player is restrained for not wearing latex."
+        },
+        "restrain_mode": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "string", "enum": ["none"] }
+          ],
+          "description": "false/omitted = kick (default); true = restrain; 'none' = warn only, no enforcement action."
+        },
+        "approved_keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Additional clothing keywords accepted as 'latex-equivalent' (e.g. ['rubber', 'pvc'])."
+        },
+        "join_announcement": {
+          "type": "string",
+          "description": "Text posted to public room chat when the bot connects (requires join_announcement_enabled: true)."
+        },
+        "join_announcement_enabled": {
+          "type": "boolean",
+          "description": "Whether to post the join_announcement when the bot starts. Default: false."
+        },
+        "map_code": {
+          "type": "string",
+          "description": "LZ-base64 room map code. Overrides the built-in map when set."
+        },
+        "stats_db_path": {
+          "type": "string",
+          "description": "Path to a SQLite database for persisting offense counts and event history."
+        },
+        "lockdown_message": {
+          "type": "string",
+          "description": "Message posted to public room chat when lockdown mode is activated."
+        },
+        "auto_ban_offenses": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of offenses before auto-ban. Default: 2. Superseded by offense_tiers when set."
+        },
+        "offense_tiers": {
+          "type": "array",
+          "description": "Multi-step offense escalation ladder. Supersedes auto_ban_offenses.",
+          "items": {
+            "type": "object",
+            "required": ["at", "action"],
+            "properties": {
+              "at": { "type": "integer", "minimum": 1, "description": "Offense count that activates this tier." },
+              "action": { "type": "string", "enum": ["kick", "detain", "ban", "none"], "description": "Action taken when this tier is reached." },
+              "message": { "type": "string", "description": "Custom whisper sent to the player when this tier fires." },
+              "within_minutes": { "type": "number", "minimum": 1, "description": "Only activates if the player re-offended within this many minutes of their previous offense." },
+              "expires_after_hours": { "type": "number", "minimum": 0, "description": "Offense count decays by 1 after this many hours of absence. Absent = never expires." }
+            }
+          }
+        },
+        "restrain_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutes before a detained player is automatically released. 0 = permanent detention. Default: 0."
+        },
+        "announcements": {
+          "type": "array",
+          "description": "Recurring room announcements posted on a fixed interval.",
+          "items": {
+            "type": "object",
+            "required": ["text", "interval_minutes", "enabled"],
+            "properties": {
+              "text": { "type": "string" },
+              "interval_minutes": { "type": "number", "minimum": 1 },
+              "enabled": { "type": "boolean" },
+              "random": { "type": "boolean", "description": "If true, one announcement is chosen randomly from the list on each tick." }
+            }
+          }
+        },
+        "chat_filters": {
+          "type": "array",
+          "description": "Chat filter rules. Matching non-admin messages trigger enforcement actions.",
+          "items": {
+            "type": "object",
+            "required": ["pattern", "action"],
+            "properties": {
+              "pattern": { "type": "string", "description": "Regex pattern or literal phrase (case-insensitive)." },
+              "action": { "type": "string", "enum": ["warn", "kick", "ban"] },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "trusted_members": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Member numbers with the 'trusted inmate' tier (receive an extended grace period)."
+        },
+        "trust_multiplier": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Multiplier applied to kick/warn timers for trusted members. Default: 2."
+        },
+        "warden_duty_announcements": {
+          "type": "boolean",
+          "description": "When true, post a public message when a warden enters or leaves the room. Default: false."
+        },
+        "warden_on_duty_message": {
+          "type": "string",
+          "description": "Message posted when a warden enters. {name} and {number} are substituted."
+        },
+        "warden_off_duty_message": {
+          "type": "string",
+          "description": "Message posted when a warden leaves. {name} and {number} are substituted."
+        },
+        "watch_list": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Member numbers on the watch list. Wardens are whispered when these players join."
+        },
+        "schedule": {
+          "type": "object",
+          "description": "Weekly open-hours schedule. The bot locks/unlocks the room automatically.",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "timezone": { "type": "string", "description": "IANA timezone name or 'UTC'. Default: 'UTC'." },
+            "windows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["days", "open", "close"],
+                "properties": {
+                  "days": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 6 }, "description": "Days of the week (0=Sun … 6=Sat)." },
+                  "open": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "description": "Opening time in HH:MM (24-hour UTC)." },
+                  "close": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "description": "Closing time in HH:MM (24-hour UTC)." }
+                }
+              }
+            }
+          }
+        },
+        "viewers": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Member numbers permitted to log in to the admin panel in read-only mode."
+        },
+        "housekeeping": {
+          "type": "object",
+          "description": "Automated daily housekeeping tasks.",
+          "additionalProperties": false,
+          "properties": {
+            "clear_offenses_after_days": { "type": "integer", "minimum": 0, "description": "Zero-out offense counts for players not seen in this many days. 0 = disabled." },
+            "archive_events_after_days": { "type": "integer", "minimum": 0, "description": "Archive events older than this many days. 0 = disabled." },
+            "max_ban_age_days": { "type": "integer", "minimum": 0, "description": "Expire bans older than this many days (only opt-in bans). 0 = disabled." }
+          }
+        },
+        "scheduled_messages": {
+          "type": "array",
+          "description": "One-shot messages scheduled for a specific time.",
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "send_at"],
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "send_at": { "type": "integer", "description": "Unix timestamp (ms) when the message should be sent." },
+              "sent": { "type": "boolean" }
+            }
+          }
+        },
+        "vop_api_url": {
+          "type": "string",
+          "description": "Base URL of the VOP PHP web app (no trailing slash). Enables VOP integration."
+        },
+        "vop_api_key": {
+          "type": "string",
+          "description": "API key for the VOP write API."
+        },
+        "command_cooldown_seconds": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Seconds a player must wait between consecutive /bot commands. Default: 3."
+        },
+        "command_cooldown_feedback": {
+          "type": "boolean",
+          "description": "When true, whisper a player who sends a command while on cooldown. Default: false."
+        },
+        "unknown_command_message": {
+          "type": "string",
+          "description": "Message whispered for an unrecognised /bot command."
+        },
+        "shutdown_message": {
+          "type": "string",
+          "description": "Message posted to public chat on graceful shutdown (SIGTERM/SIGINT)."
+        },
+        "parole_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutes of 'good time' required for parole eligibility. Alias for parole_threshold_minutes. 0 = disabled."
+        },
+        "parole_threshold_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutes of 'good time' required for parole eligibility. 0 = disabled."
+        },
+        "good_time_reward_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Good-time minutes required to earn a temp-allowlist reward. 0 = disabled."
+        },
+        "good_time_reward_hours": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Hours of temp-allowlist access granted by the good-time reward. Default: 2."
+        },
+        "appeal_cooldown_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Cooldown in minutes between appeals from the same player. Default: 30."
+        },
+        "lockdown_message_code_red": {
+          "type": "string",
+          "description": "Message posted when Code Red (mass lockdown) is activated."
+        },
+        "cell_zones": {
+          "type": "array",
+          "description": "Cell zone definitions for the room map.",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "x": { "type": "integer" },
+              "y": { "type": "integer" },
+              "width": { "type": "integer", "minimum": 1 },
+              "height": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "cell_assignments": {
+          "type": "object",
+          "description": "Per-inmate cell assignments: map of memberNumber string -> cellId.",
+          "additionalProperties": { "type": "string" }
+        },
+        "cell_return_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutes a player has to return to their cell after wandering. Default: 2."
+        },
+        "cell_join_relocate_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds between the warning whisper and actual teleport when a rejoining inmate is outside their cell. 0 = disabled. Default: 10."
+        },
+        "metrics_token": {
+          "type": "string",
+          "description": "Bearer token required for the /metrics Prometheus endpoint. Absent = unauthenticated."
+        },
+        "ack_required_events": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "High-severity event types that require warden ACK (/bot ack). Defaults to ['escaped_alert'] when ack_timeout_minutes is set."
+        },
+        "ack_timeout_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutes an alert waits for a warden ACK before re-alerting. 0 = disabled."
+        }
+      }
+    },
+    "casino": {
+      "type": "object",
+      "description": "Casino game configuration (used when game = 'casino').",
+      "additionalProperties": true
+    },
+    "combat": {
+      "type": "object",
+      "description": "d6 turn-based PvP combat system configuration (used when game = 'combat').",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether to enable the combat system. Default: true."
+        },
+        "default_max_hp": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Starting HP for each combatant. Default: 10. Judges may raise up to 45 per character."
+        },
+        "turn_timeout_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Seconds before the active player's turn is auto-passed. 0 disables the timeout. Default: 120."
+        },
+        "allow_spectator_commands": {
+          "type": "boolean",
+          "description": "Allow non-combatants to use !combat status. Default: true."
+        }
+      }
+    }
+  }
+}

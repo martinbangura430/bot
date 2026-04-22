@@ -1,0 +1,38 @@
+{
+    "name": "ropeybot",
+    "license": "Apache-2.0",
+    "private": "true",
+    "scripts": {
+        "types": "tsc",
+        "test": "tsx --test tests/*.test.ts",
+        "prettier": "prettier -c .",
+        "compile:bc-bot": "cd src && npm run compile",
+        "bundle": "npm run compile:bc-bot && esbuild bin/main.ts --bundle --platform=node --outfile=dist/bundle.js --sourcemap",
+        "start": "npm run compile:bc-bot; tsx bin/main.ts",
+        "start:room": "tsx bin/room.ts",
+        "admin": "tsx bin/adminServer.ts config.json",
+        "docker": "pnpm run bundle && docker build -t ropeybot --no-cache ."
+    },
+    "dependencies": {
+        "bc-bot": "link:src",
+        "bc-stubs": "121.0.0",
+        "bcryptjs": "^2.4.3",
+        "discord.js": "^14.26.0",
+        "lodash": "^4.17.21",
+        "lz-string": "^1.5.0",
+        "mongodb": "^6.16.0",
+        "prettier": "^3.5.3",
+        "prom-client": "^14.2.0",
+        "sql.js": "^1.12.0"
+    },
+    "devDependencies": {
+        "@tsconfig/node18": "^18.2.4",
+        "@types/bcryptjs": "^2.4.6",
+        "@types/lodash": "^4.17.17",
+        "@types/node": "^20.17.50",
+        "@types/sql.js": "^1.4.9",
+        "esbuild": "^0.19.12",
+        "tsx": "^4.19.4",
+        "typescript": "^5.8.3"
+    }
+}
